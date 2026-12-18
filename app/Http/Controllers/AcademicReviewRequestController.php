@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ReviewCategory;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class AcademicReviewRequestController extends Controller
+{
+    // Display the student's academic review requests
+    public function index(Request $request): View
+    {
+        $requests = $request->user()
+            ->reviewRequests()
+            ->with('reviewCategory')
+            ->latest()
+            ->paginate(10);
+
+        return view('academic-review.index', compact('requests'));
+    }
+
+    // Display the Add Record form
+    public function create(): View
+    {
+        $categories = ReviewCategory::orderBy('category_name')->get();
+
+        return view('academic-review.create', compact('categories'));
+    }
+
+    // Save a new academic review request
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'subject_reference_code' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+            'review_category_id' => [
+                'required',
+                'integer',
+                'exists:review_categories,id',
+            ],
+            'justification' => [
+                'required',
+                'string',
+                'max:2000',
+            ],
+        ]);
+
+        $request->user()->reviewRequests()->create([
+            'review_category_id' => $validated['review_category_id'],
+            'subject_reference_code' => $validated['subject_reference_code'],
+            'justification' => $validated['justification'],
+        ]);
+
+        return redirect()
+            ->route('academic-review.index')
+            ->with('success', 'Academic review request submitted successfully!');
+    }
+}
