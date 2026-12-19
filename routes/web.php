@@ -13,17 +13,17 @@ Route::post('/login', function () {
 
 Route::middleware('auth')->group(function () {
 
-    // Display student request list
     Route::get('/academic-review', [AcademicReviewRequestController::class, 'index'])
         ->name('academic-review.index');
 
-    // Display Add Record form
     Route::get('/academic-review/create', [AcademicReviewRequestController::class, 'create'])
         ->name('academic-review.create');
 
-    // Submit new academic review request
     Route::post('/academic-review', [AcademicReviewRequestController::class, 'store'])
         ->name('academic-review.store');
+
+    Route::delete('/academic-review/{id}', [AcademicReviewRequestController::class, 'destroy'])
+        ->name('academic-review.destroy');
 
 });
 

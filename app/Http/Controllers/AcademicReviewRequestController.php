@@ -60,4 +60,27 @@ class AcademicReviewRequestController extends Controller
             ->route('academic-review.index')
             ->with('success', 'Academic review request submitted successfully!');
     }
+
+    // Delete an academic review request
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        // Find only the request belonging to the logged-in student
+        $reviewRequest = $request->user()
+            ->reviewRequests()
+            ->findOrFail($id);
+
+        // Only Pending requests can be deleted
+        if ($reviewRequest->status !== 'Pending') {
+            return redirect()
+                ->route('academic-review.index')
+                ->with('error', 'Only Pending requests can be deleted.');
+        }
+
+        // Delete the request
+        $reviewRequest->delete();
+
+        return redirect()
+            ->route('academic-review.index')
+            ->with('success', 'Academic review request deleted successfully!');
+    }
 }

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +20,7 @@
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 1100px;
             margin: auto;
         }
 
@@ -83,6 +82,14 @@
             margin-bottom: 20px;
         }
 
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
         .table-wrapper {
             overflow-x: auto;
         }
@@ -90,7 +97,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 650px;
+            min-width: 750px;
         }
 
         th, td {
@@ -130,6 +137,26 @@
         .rejected {
             background: #fee2e2;
             color: #991b1b;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .delete-btn:hover {
+            background: #b91c1c;
+        }
+
+        .not-allowed {
+            color: #999;
+            font-size: 13px;
         }
 
         .empty {
@@ -185,6 +212,12 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="error">
+                {{ session('error') }}
+            </div>
+        @endif
+
         @if ($requests->count() > 0)
 
             <div class="table-wrapper">
@@ -197,6 +230,7 @@
                             <th>Justification</th>
                             <th>Status</th>
                             <th>Submitted Date</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
 
@@ -225,6 +259,26 @@
 
                                 <td>
                                     {{ $request->created_at->format('d M Y') }}
+                                </td>
+
+                                <td>
+                                    @if ($request->status === 'Pending')
+                                        <form action="{{ route('academic-review.destroy', $request->id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Are you sure you want to delete this academic review request?');">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="delete-btn">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="not-allowed">
+                                            Not available
+                                        </span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
