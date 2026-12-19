@@ -154,6 +154,48 @@
             background: #b91c1c;
         }
 
+        .edit-details {
+            margin-bottom: 10px;
+        }
+
+        .edit-details summary {
+            color: #5124a5;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .edit-form {
+            min-width: 240px;
+        }
+
+        .edit-form input,
+        .edit-form select,
+        .edit-form textarea {
+            width: 100%;
+            margin-bottom: 8px;
+            padding: 8px;
+            border: 1px solid #d9d4e2;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .edit-form textarea {
+            resize: vertical;
+        }
+
+        .edit-btn {
+            background: #5d2eae;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
         .not-allowed {
             color: #999;
             font-size: 13px;
@@ -218,6 +260,12 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="error">
+                <p>Please correct the highlighted request details.</p>
+            </div>
+        @endif
+
         @if ($requests->count() > 0)
 
             <div class="table-wrapper">
@@ -263,16 +311,80 @@
 
                                 <td>
                                     @if ($request->status === 'Pending')
+                                        @php
+                                            $isEditing = (string) old('editing_request_id') === (string) $request->id;
+                                        @endphp
+
+                                        <details class="edit-details" {{ $isEditing ? 'open' : '' }}>
+                                            <summary>Edit</summary>
+
+                                            <form action="{{ route('academic-review.update', $request->id) }}"
+                                                  method="POST"
+                                                  class="edit-form">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="hidden" name="editing_request_id" value="{{ $request->id }}">
+
+                                                <label for="subject_reference_code_{{ $request->id }}">Subject Code</label>
+                                                <input
+                                                    type="text"
+                                                    id="subject_reference_code_{{ $request->id }}"
+                                                    name="subject_reference_code"
+                                                    value="{{ $isEditing ? old('subject_reference_code') : $request->subject_reference_code }}"
+                                                    maxlength="100"
+                                                    required
+                                                >
+                                                @if ($isEditing)
+                                                    @error('subject_reference_code')
+                                                        <p class="error">{{ $message }}</p>
+                                                    @enderror
+                                                @endif
+
+                                                <label for="review_category_id_{{ $request->id }}">Review Category</label>
+                                                <select
+                                                    id="review_category_id_{{ $request->id }}"
+                                                    name="review_category_id"
+                                                    required
+                                                >
+                                                    @foreach ($categories as $category)
+                                                        <option
+                                                            value="{{ $category->id }}"
+                                                            {{ (string) ($isEditing ? old('review_category_id', $request->review_category_id) : $request->review_category_id) === (string) $category->id ? 'selected' : '' }}
+                                                        >
+                                                            {{ $category->category_name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @if ($isEditing)
+                                                    @error('review_category_id')
+                                                        <p class="error">{{ $message }}</p>
+                                                    @enderror
+                                                @endif
+
+                                                <label for="justification_{{ $request->id }}">Justification</label>
+                                                <textarea
+                                                    id="justification_{{ $request->id }}"
+                                                    name="justification"
+                                                    rows="4"
+                                                    maxlength="2000"
+                                                    required
+                                                >{{ $isEditing ? old('justification') : $request->justification }}</textarea>
+                                                @if ($isEditing)
+                                                    @error('justification')
+                                                        <p class="error">{{ $message }}</p>
+                                                    @enderror
+                                                @endif
+
+                                                <button type="submit" class="edit-btn">Save Changes</button>
+                                            </form>
+                                        </details>
+
                                         <form action="{{ route('academic-review.destroy', $request->id) }}"
                                               method="POST"
                                               onsubmit="return confirm('Are you sure you want to delete this academic review request?');">
-
                                             @csrf
                                             @method('DELETE')
-
-                                            <button type="submit" class="delete-btn">
-                                                Delete
-                                            </button>
+                                            <button type="submit" class="delete-btn">Delete</button>
                                         </form>
                                     @else
                                         <span class="not-allowed">

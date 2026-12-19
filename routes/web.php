@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AcademicReviewRequestController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/login', function () {
     return view('auth.login');
@@ -21,6 +21,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/academic-review', [AcademicReviewRequestController::class, 'store'])
         ->name('academic-review.store');
+
+    Route::put('/academic-review/{id}', [AcademicReviewRequestController::class, 'update'])
+        ->name('academic-review.update');
 
     Route::delete('/academic-review/{id}', [AcademicReviewRequestController::class, 'destroy'])
         ->name('academic-review.destroy');

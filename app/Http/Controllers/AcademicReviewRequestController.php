@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ReviewCategory;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AcademicReviewRequestController extends Controller
@@ -17,8 +17,9 @@ class AcademicReviewRequestController extends Controller
             ->with('reviewCategory')
             ->latest()
             ->paginate(10);
+        $categories = ReviewCategory::orderBy('category_name')->get();
 
-        return view('academic-review.index', compact('requests'));
+        return view('academic-review.index', compact('requests', 'categories'));
     }
 
     // Display the Add Record form
@@ -59,6 +60,43 @@ class AcademicReviewRequestController extends Controller
         return redirect()
             ->route('academic-review.index')
             ->with('success', 'Academic review request submitted successfully!');
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $reviewRequest = $request->user()
+            ->reviewRequests()
+            ->findOrFail($id);
+
+        if ($reviewRequest->status !== 'Pending') {
+            return redirect()
+                ->route('academic-review.index')
+                ->with('error', 'Only Pending requests can be updated.');
+        }
+
+        $validated = $request->validate([
+            'subject_reference_code' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+            'review_category_id' => [
+                'required',
+                'integer',
+                'exists:review_categories,id',
+            ],
+            'justification' => [
+                'required',
+                'string',
+                'max:2000',
+            ],
+        ]);
+
+        $reviewRequest->update($validated);
+
+        return redirect()
+            ->route('academic-review.index')
+            ->with('success', 'Academic review request updated successfully!');
     }
 
     // Delete an academic review request
