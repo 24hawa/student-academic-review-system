@@ -2,14 +2,15 @@
 
 use App\Http\Controllers\AcademicReviewRequestController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ReviewRequestController;
+use App\Http\Controllers\Auth\AuthController;
 
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
 
-Route::post('/login', function () {
-    return back();
-})->name('login.attempt');
+// FR1: login and logout
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::get('/home', fn () => view('home'))->middleware('auth')->name('home');
 
 Route::middleware('auth')->group(function () {
 
@@ -31,3 +32,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/', fn () => redirect()->route('login'));
+
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/requests', [ReviewRequestController::class, 'index'])->name('requests.index');
+    Route::get('/requests/{reviewRequest}', [ReviewRequestController::class, 'show'])->name('requests.show');
+    Route::post('/requests/{reviewRequest}/decision', [ReviewRequestController::class, 'decide'])->name('requests.decide');
+});

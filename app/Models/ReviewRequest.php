@@ -13,6 +13,13 @@ class ReviewRequest extends Model
         'justification',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'decided_at' => 'datetime',
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -21,5 +28,11 @@ class ReviewRequest extends Model
     public function reviewCategory(): BelongsTo
     {
         return $this->belongsTo(ReviewCategory::class);
+    }
+
+    // The administrator who approved or rejected the request (FR5)
+    public function admin(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'admin_id');
     }
 }
