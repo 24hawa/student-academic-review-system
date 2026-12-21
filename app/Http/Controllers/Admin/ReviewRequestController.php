@@ -29,7 +29,7 @@ class ReviewRequestController extends Controller
             $status = 'Pending';
         }
 
-        $requests = ReviewRequest::with(['user', 'category'])
+        $requests = ReviewRequest::with(['user', 'reviewCategory'])
             ->when($status !== 'All', fn ($query) => $query->where('status', $status))
             ->latest()
             ->get();
@@ -52,7 +52,7 @@ class ReviewRequestController extends Controller
     {
         $this->ensureAdministrator();
 
-        $reviewRequest->load(['user', 'category']);
+        $reviewRequest->load(['user', 'reviewCategory']);
 
         return view('admin.requests.show', ['reviewRequest' => $reviewRequest]);
     }
@@ -100,7 +100,7 @@ class ReviewRequestController extends Controller
 
         return redirect()
             ->route('admin.requests.index')
-            ->with('status', "Request {$reviewRequest->subject_code} has been " . strtolower($newStatus) . '.');
+            ->with('status', "Request {$reviewRequest->subject_reference_code} has been " . strtolower($newStatus) . '.');
     }
 
     /**

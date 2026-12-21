@@ -40,8 +40,8 @@
                             <tr>
                                 <td>{{ $item->id }}</td>
                                 <td>{{ $item->user?->name ?? 'Unknown' }}</td>
-                                <td>{{ $item->subject_code }}</td>
-                                <td>{{ $item->category?->name ?? '-' }}</td>
+                                <td>{{ $item->subject_reference_code }}</td>
+                                <td>{{ $item->reviewCategory?->category_name ?? '-' }}</td>
                                 <td>{{ $item->created_at?->format('d M Y') }}</td>
                                 <td><span class="badge badge-{{ strtolower($item->status) }}">{{ $item->status }}</span></td>
                                 <td>

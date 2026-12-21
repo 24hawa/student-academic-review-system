@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -100,7 +101,8 @@
             min-width: 750px;
         }
 
-        th, td {
+        th,
+        td {
             padding: 15px;
             text-align: left;
             border-bottom: 1px solid #eee;
@@ -230,193 +232,186 @@
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <div class="header">
-        <h1>Student Academic Review System</h1>
-        <p>Manage and track your academic review requests.</p>
-    </div>
-
-    <div class="content">
-
-        <div class="top-bar">
-            <h2>My Review Requests</h2>
-
-            <a href="{{ route('academic-review.create') }}"
-               class="add-btn">
-                + Add New Request
-            </a>
+        <div class="header">
+            <h1>Student Academic Review System</h1>
+            <p>Manage and track your academic review requests.</p>
         </div>
 
-        @if (session('success'))
-            <div class="success">
-                {{ session('success') }}
+        <div class="content">
+
+            <div class="top-bar">
+                <h2>My Review Requests</h2>
+
+                <a href="{{ route('academic-review.create') }}" class="add-btn">
+                    + Add New Request
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}" style="display:inline">
+                    @csrf
+                    <button type="submit" class="add-btn" style="border:0;cursor:pointer">Logout</button>
+                </form>
             </div>
-        @endif
 
-        @if (session('error'))
-            <div class="error">
-                {{ session('error') }}
-            </div>
-        @endif
+            @if (session('success'))
+                <div class="success">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-        @if ($errors->any())
-            <div class="error">
-                <p>Please correct the highlighted request details.</p>
-            </div>
-        @endif
+            @if (session('error'))
+                <div class="error">
+                    {{ session('error') }}
+                </div>
+            @endif
 
-        @if ($requests->count() > 0)
+            @if ($errors->any())
+                <div class="error">
+                    <p>Please correct the highlighted request details.</p>
+                </div>
+            @endif
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No.</th>
-                            <th>Subject Code</th>
-                            <th>Review Category</th>
-                            <th>Justification</th>
-                            <th>Status</th>
-                            <th>Submitted Date</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+            @if ($requests->count() > 0)
 
-                    <tbody>
-                        @foreach ($requests as $request)
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
                             <tr>
-                                <td>{{ $loop->iteration + $requests->firstItem() - 1 }}</td>
-
-                                <td>
-                                    {{ $request->subject_reference_code }}
-                                </td>
-
-                                <td>
-                                    {{ $request->reviewCategory->category_name }}
-                                </td>
-
-                                <td>
-                                    {{ $request->justification }}
-                                </td>
-
-                                <td>
-                                    <span class="status {{ strtolower($request->status) }}">
-                                        {{ $request->status }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    {{ $request->created_at->format('d M Y') }}
-                                </td>
-
-                                <td>
-                                    @if ($request->status === 'Pending')
-                                        @php
-                                            $isEditing = (string) old('editing_request_id') === (string) $request->id;
-                                        @endphp
-
-                                        <details class="edit-details" {{ $isEditing ? 'open' : '' }}>
-                                            <summary>Edit</summary>
-
-                                            <form action="{{ route('academic-review.update', $request->id) }}"
-                                                  method="POST"
-                                                  class="edit-form">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="editing_request_id" value="{{ $request->id }}">
-
-                                                <label for="subject_reference_code_{{ $request->id }}">Subject Code</label>
-                                                <input
-                                                    type="text"
-                                                    id="subject_reference_code_{{ $request->id }}"
-                                                    name="subject_reference_code"
-                                                    value="{{ $isEditing ? old('subject_reference_code') : $request->subject_reference_code }}"
-                                                    maxlength="100"
-                                                    required
-                                                >
-                                                @if ($isEditing)
-                                                    @error('subject_reference_code')
-                                                        <p class="error">{{ $message }}</p>
-                                                    @enderror
-                                                @endif
-
-                                                <label for="review_category_id_{{ $request->id }}">Review Category</label>
-                                                <select
-                                                    id="review_category_id_{{ $request->id }}"
-                                                    name="review_category_id"
-                                                    required
-                                                >
-                                                    @foreach ($categories as $category)
-                                                        <option
-                                                            value="{{ $category->id }}"
-                                                            {{ (string) ($isEditing ? old('review_category_id', $request->review_category_id) : $request->review_category_id) === (string) $category->id ? 'selected' : '' }}
-                                                        >
-                                                            {{ $category->category_name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @if ($isEditing)
-                                                    @error('review_category_id')
-                                                        <p class="error">{{ $message }}</p>
-                                                    @enderror
-                                                @endif
-
-                                                <label for="justification_{{ $request->id }}">Justification</label>
-                                                <textarea
-                                                    id="justification_{{ $request->id }}"
-                                                    name="justification"
-                                                    rows="4"
-                                                    maxlength="2000"
-                                                    required
-                                                >{{ $isEditing ? old('justification') : $request->justification }}</textarea>
-                                                @if ($isEditing)
-                                                    @error('justification')
-                                                        <p class="error">{{ $message }}</p>
-                                                    @enderror
-                                                @endif
-
-                                                <button type="submit" class="edit-btn">Save Changes</button>
-                                            </form>
-                                        </details>
-
-                                        <form action="{{ route('academic-review.destroy', $request->id) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Are you sure you want to delete this academic review request?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="delete-btn">Delete</button>
-                                        </form>
-                                    @else
-                                        <span class="not-allowed">
-                                            Not available
-                                        </span>
-                                    @endif
-                                </td>
+                                <th>No.</th>
+                                <th>Subject Code</th>
+                                <th>Review Category</th>
+                                <th>Justification</th>
+                                <th>Status</th>
+                                <th>Submitted Date</th>
+                                <th>Action</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
 
-            <div class="pagination">
-                {{ $requests->links() }}
-            </div>
+                        <tbody>
+                            @foreach ($requests as $request)
+                                <tr>
+                                    <td>{{ $loop->iteration + $requests->firstItem() - 1 }}</td>
 
-        @else
+                                    <td>
+                                        {{ $request->subject_reference_code }}
+                                    </td>
 
-            <div class="empty">
-                <h3>No Review Requests Yet</h3>
+                                    <td>
+                                        {{ $request->reviewCategory->category_name }}
+                                    </td>
 
-                <p style="margin-top: 10px;">
-                    You have not submitted any academic review requests.
-                </p>
-            </div>
+                                    <td>
+                                        {{ $request->justification }}
+                                    </td>
 
-        @endif
+                                    <td>
+                                        <span class="status {{ strtolower($request->status) }}">
+                                            {{ $request->status }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ $request->created_at->format('d M Y') }}
+                                    </td>
+
+                                    <td>
+                                        @if ($request->status === 'Pending')
+                                            @php
+                                                $isEditing =
+                                                    (string) old('editing_request_id') === (string) $request->id;
+                                            @endphp
+
+                                            <details class="edit-details" {{ $isEditing ? 'open' : '' }}>
+                                                <summary>Edit</summary>
+
+                                                <form action="{{ route('academic-review.update', $request->id) }}"
+                                                    method="POST" class="edit-form">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <input type="hidden" name="editing_request_id"
+                                                        value="{{ $request->id }}">
+
+                                                    <label for="subject_reference_code_{{ $request->id }}">Subject
+                                                        Code</label>
+                                                    <input type="text"
+                                                        id="subject_reference_code_{{ $request->id }}"
+                                                        name="subject_reference_code"
+                                                        value="{{ $isEditing ? old('subject_reference_code') : $request->subject_reference_code }}"
+                                                        maxlength="100" required>
+                                                    @if ($isEditing)
+                                                        @error('subject_reference_code')
+                                                            <p class="error">{{ $message }}</p>
+                                                        @enderror
+                                                    @endif
+
+                                                    <label for="review_category_id_{{ $request->id }}">Review
+                                                        Category</label>
+                                                    <select id="review_category_id_{{ $request->id }}"
+                                                        name="review_category_id" required>
+                                                        @foreach ($categories as $category)
+                                                            <option value="{{ $category->id }}"
+                                                                {{ (string) ($isEditing ? old('review_category_id', $request->review_category_id) : $request->review_category_id) === (string) $category->id ? 'selected' : '' }}>
+                                                                {{ $category->category_name }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                    @if ($isEditing)
+                                                        @error('review_category_id')
+                                                            <p class="error">{{ $message }}</p>
+                                                        @enderror
+                                                    @endif
+
+                                                    <label
+                                                        for="justification_{{ $request->id }}">Justification</label>
+                                                    <textarea id="justification_{{ $request->id }}" name="justification" rows="4" maxlength="2000" required>{{ $isEditing ? old('justification') : $request->justification }}</textarea>
+                                                    @if ($isEditing)
+                                                        @error('justification')
+                                                            <p class="error">{{ $message }}</p>
+                                                        @enderror
+                                                    @endif
+
+                                                    <button type="submit" class="edit-btn">Save Changes</button>
+                                                </form>
+                                            </details>
+
+                                            <form action="{{ route('academic-review.destroy', $request->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Are you sure you want to delete this academic review request?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="delete-btn">Delete</button>
+                                            </form>
+                                        @else
+                                            <span class="not-allowed">
+                                                Not available
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    {{ $requests->links() }}
+                </div>
+            @else
+                <div class="empty">
+                    <h3>No Review Requests Yet</h3>
+
+                    <p style="margin-top: 10px;">
+                        You have not submitted any academic review requests.
+                    </p>
+                </div>
+
+            @endif
+
+        </div>
 
     </div>
 
-</div>
-
 </body>
+
 </html>

@@ -9,7 +9,7 @@
 
     <div class="card">
         <div class="card__header">
-            <h2>{{ $reviewRequest->subject_code }}</h2>
+            <h2>{{ $reviewRequest->subject_reference_code }}</h2>
             <span class="badge badge-{{ strtolower($reviewRequest->status) }}">{{ $reviewRequest->status }}</span>
         </div>
 
@@ -24,7 +24,7 @@
             </div>
             <div>
                 <dt>Review category</dt>
-                <dd>{{ $reviewRequest->category?->name ?? '-' }}</dd>
+                <dd>{{ $reviewRequest->reviewCategory?->category_name ?? '-' }}</dd>
             </div>
             <div>
                 <dt>Submitted</dt>

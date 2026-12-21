@@ -11,7 +11,7 @@ use Tests\TestCase;
 /**
  * FR5 test cases: the administrator approves or rejects a Pending request.
  *
- * Assumes the FR1/FR2 pieces exist: users.role, ReviewCategory, ReviewRequest and their tables.
+ * Uses the FR2 table and column names (review_category_id, subject_reference_code) and users.role.
  * Run with: php artisan test --filter=AdminReviewRequestDecisionTest
  */
 class AdminReviewRequestDecisionTest extends TestCase
@@ -26,12 +26,12 @@ class AdminReviewRequestDecisionTest extends TestCase
     private function pendingRequest(string $status = 'Pending'): ReviewRequest
     {
         $student = User::factory()->create(['role' => 'student']);
-        $category = ReviewCategory::forceCreate(['name' => 'Academic Record']);
+        $category = ReviewCategory::forceCreate(['category_name' => 'Academic Record']);
 
         return ReviewRequest::forceCreate([
             'user_id'       => $student->id,
-            'category_id'   => $category->id,
-            'subject_code'  => 'DES3083',
+            'review_category_id' => $category->id,
+            'subject_reference_code' => 'DES3083',
             'justification' => 'My final mark was added up wrongly.',
             'status'        => $status,
         ]);
@@ -44,7 +44,7 @@ class AdminReviewRequestDecisionTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('admin.requests.index'))
             ->assertOk()
-            ->assertSee($request->subject_code);
+            ->assertSee($request->subject_reference_code);
     }
 
     public function test_T2_student_cannot_open_admin_pages(): void
