@@ -4,6 +4,7 @@ use App\Http\Controllers\AcademicReviewRequestController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ReviewRequestController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\RegisterController;
 
 
 // FR1: login and logout
@@ -38,3 +39,6 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/requests/{reviewRequest}', [ReviewRequestController::class, 'show'])->name('requests.show');
     Route::post('/requests/{reviewRequest}/decision', [ReviewRequestController::class, 'decide'])->name('requests.decide');
 });
+
+Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
